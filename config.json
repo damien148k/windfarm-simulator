@@ -1,0 +1,55 @@
+{
+  "video": "video/trajet_360.mp4",
+  "telemetrie": "video/trajet_gps.csv",
+  "eoliennes": "eoliennes.csv",
+  "film_final": "film_eoliennes_360.mp4",
+  "dossier_travail": "travail",
+
+  "fps": 29.97,
+  "debut_s": 0,
+  "fin_s": null,
+
+  "hauteur_camera_m": 1.8,
+  "decalage_cap_deg": 0,
+  "decalage_gps_s": 0,
+  "tangage_deg": 0,
+  "roulis_deg": 0,
+  "lissage_position_s": 1.0,
+  "lissage_cap_s": 2.0,
+
+  "vent_provenance_deg": 225,
+  "rotation_tr_min": 12,
+
+  "modele_3d": {
+    "fichier": "",
+    "objets_rotor": [],
+    "echelle": "auto",
+    "rotation_modele_deg": "auto",
+    "sens_rotation": -1
+  },
+
+  "relief": {
+    "utiliser_ign": true,
+    "masquer_par_relief": true,
+    "pas_m": 30,
+    "marge_m": 1000,
+    "abaissement_m": 2
+  },
+
+  "eclairage": {
+    "ensoleille": true,
+    "date_heure_utc": ""
+  },
+  "visibilite_km": 20,
+
+  "rendu": {
+    "largeur": 5376,
+    "hauteur": 2688,
+    "pourcentage": 100,
+    "pourcentage_apercu": 50,
+    "echantillons": 32,
+    "flou_de_mouvement": true
+  },
+
+  "reperes": []
+}

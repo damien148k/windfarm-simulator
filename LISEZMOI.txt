@@ -1,0 +1,107 @@
+NOUVEAU : le plus simple est d'utiliser le simulateur (Simulateur_eoliennes.bat),
+voir MODE_EMPLOI.txt. Ce qui suit décrit la méthode avec les fichiers 1 à 4 .bat.
+
+SIMULATION D'ÉOLIENNES DANS UNE VIDÉO 360 (GoPro Max)
+======================================================
+
+Principe : la trace GPS de la GoPro donne la position de la caméra à chaque
+instant. Blender recrée ce trajet avec une caméra 360 virtuelle, place les
+éoliennes à leurs coordonnées réelles (altitude du sol prise sur le relief IGN),
+fait tourner les pales, et calcule une image transparente par image de la vidéo.
+ffmpeg superpose ensuite ces images au film d'origine.
+
+À INSTALLER UNE FOIS (gratuit)
+------------------------------
+1. Blender : https://www.blender.org/download/
+2. ffmpeg : ouvrir « Invite de commandes » et taper   winget install Gyan.FFmpeg
+3. GoPro Player (Microsoft Store) et Telemetry Extractor : déjà sur le PC.
+
+AU TOURNAGE
+-----------
+- Attendre que la GoPro ait le signal GPS avant de démarrer (30 à 60 s dehors).
+- Fixer la caméra solidement, toujours dans le même sens (objectif avant vers
+  l'avant du véhicule), le plus haut et dégagé possible (toit, perche, casque).
+- Rouler régulièrement. À l'arrêt, le sens de la caméra n'est plus mesurable :
+  le dernier cap connu est conservé.
+- Noter un ou deux repères visibles et faciles à situer (clocher, château d'eau).
+
+POUR CHAQUE FILM
+----------------
+A. GoPro Player : ouvrir le fichier .360, activer « Mise à niveau de l'horizon »,
+   laisser « Verrouillage du monde » DÉSACTIVÉ, exporter en 5.6K, HEVC, format
+   360 (équirectangulaire). Enregistrer dans  video\trajet_360.mp4
+   Ne pas couper le début : le temps de la vidéo doit rester celui du GPS.
+B. Telemetry Extractor : ouvrir le même fichier .360, choisir le flux GPS,
+   exporter en CSV. Enregistrer dans  video\trajet_gps.csv
+   (un export GPX fonctionne aussi : mettre son nom dans config.json).
+C. eoliennes.csv : une ligne par éolienne (ouvrir avec Excel ou le Bloc-notes).
+   Colonnes : nom ; lat ; lon ; hauteur_moyeu_m ; diametre_rotor_m
+   Coordonnées en degrés décimaux WGS84 (ex. 48,123456 et 2,345678).
+   Colonnes facultatives : altitude_sol_m (sinon relief IGN), modele.
+D. config.json (Bloc-notes) : vérifier les noms de fichiers. Pour utiliser votre
+   modèle 3D : le copier dans « modeles » et écrire
+       "fichier": "modeles/mon_eolienne.obj"
+   Sans modèle, une éolienne générique aux bonnes dimensions est dessinée.
+E. Double-clic sur 1_preparer.bat   (lit le GPS, télécharge le relief IGN)
+F. Double-clic sur 2_apercu.bat     (calcule UNE image, en quelques secondes)
+   Ouvrir travail\apercu_...jpg et vérifier le calage, voir ci-dessous.
+G. Double-clic sur 3_rendu.bat      (toutes les images ; long, peut être repris)
+H. Double-clic sur 4_assembler.bat  (produit film_eoliennes_360.mp4)
+
+Conseil : pour un premier essai, mettre dans config.json  "debut_s": 30,
+"fin_s": 40  pour ne traiter que 10 secondes.
+
+CALAGE (étape F), À FAIRE UNE FOIS PAR TOURNAGE
+-----------------------------------------------
+Dans config.json, ajouter un ou deux repères dont vous connaissez la position
+(clic droit sur Google Maps ou Géoportail pour lire les coordonnées) :
+    "reperes": [ {"nom": "Clocher", "lat": 48.12345, "lon": 2.34567, "hauteur_m": 35} ]
+Relancer 1_preparer.bat puis 2_apercu.bat. Un poteau rouge apparaît à la
+position calculée du repère.
+- Poteau décalé à gauche ou à droite du vrai clocher : changer "decalage_cap_deg"
+  (1 degré = 15 pixels en 5.6K ; valeur positive = tout se déplace vers la gauche).
+- Décalage qui change selon les instants : jouer sur "decalage_gps_s".
+- Trop haut ou trop bas : "hauteur_camera_m" puis "tangage_deg".
+Les poteaux rouges n'apparaissent pas dans le film final.
+
+RÉGLAGES UTILES (config.json)
+-----------------------------
+vent_provenance_deg  direction d'où vient le vent (225 = sud-ouest) : oriente les rotors
+rotation_tr_min      vitesse de rotation des pales (10 à 14 pour une grande éolienne)
+eclairage.ensoleille false pour un ciel couvert (pas d'ombres marquées)
+visibilite_km        brume : plus la valeur est petite, plus les éoliennes lointaines pâlissent
+rendu.echantillons   qualité (32 suffit ; 16 pour aller plus vite)
+modele_3d.objets_rotor  noms des objets qui tournent dans le fichier OBJ, par exemple
+                     ["Blade", "Hub"]. Laissé vide, les noms contenant rotor, blade,
+                     pale, hub, moyeu sont reconnus tout seuls. L'échelle et
+                     l'orientation du modèle sont trouvées automatiquement.
+modele_3d.sens_rotation  mettre 1 si les pales tournent à l'envers
+
+REGARDER LE FILM
+----------------
+- Sur le PC : VLC ou GoPro Player (on tourne la vue à la souris).
+- Pour les collègues : déposer le film sur YouTube en « non répertorié » et
+  envoyer le lien. Il se regarde en 360 sur ordinateur, téléphone, tablette
+  ou casque VR. Le fichier est déjà marqué comme vidéo 360.
+
+MASQUAGE PAR LES ARBRES ET LES MAISONS
+--------------------------------------
+Le kit repère le ciel dans chaque image : les éoliennes ne sont dessinées que
+là où l'on voit le ciel. Un arbre, une maison, une haie passent donc devant.
+L'aperçu produit aussi travail\apercu_masque_controle.jpg : en rouge, ce qui est
+considéré comme « devant ». Réglages dans config.json, rubrique masque_ciel :
+  actif               false pour désactiver (par exemple en plaine dégagée)
+  tolerance_couleur   plus grand = plus de zones acceptées comme ciel
+  tolerance_texture   idem pour les zones un peu texturées (nuages marqués)
+
+LIMITES À CONNAÎTRE
+-------------------
+- Le masquage par le ciel cache aussi la partie basse d'un mât qui passerait
+  sous la ligne d'horizon (derrière une haie lointaine par exemple). Les arbres
+  sans feuilles cachent entièrement ce qui est derrière leur couronne.
+- La précision du GPS de la GoPro est de 3 à 5 m. C'est sans effet à 500 m ou
+  2 km, mais à moins de 100 à 150 m d'une éolienne, elle semblera glisser.
+- Le sens de la caméra vient de la direction du déplacement : sur les virages
+  serrés ou à très basse vitesse, les éoliennes peuvent flotter un peu.
+- Le relief IGN couvre la France.
+- Ce film est un outil de concertation, pas un photomontage réglementaire.

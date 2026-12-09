@@ -1,0 +1,4 @@
+# Les fichiers .bat doivent garder les fins de ligne Windows
+*.bat -text
+*.py text eol=lf
+*.html text eol=lf

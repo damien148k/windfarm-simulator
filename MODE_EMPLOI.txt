@@ -1,0 +1,64 @@
+SIMULATEUR D'ÉOLIENNES EN VIDÉO 360 : MODE D'EMPLOI
+===================================================
+
+À INSTALLER UNE FOIS SUR LE PC (gratuit)
+----------------------------------------
+1. Blender 5.2 LTS, avec l'installeur .msi de https://www.blender.org/download/lts/
+   (pas la version du Microsoft Store).
+2. ffmpeg : ouvrir « Invite de commandes » et taper   winget install Gyan.FFmpeg
+3. Un pilote NVIDIA récent (carte RTX conseillée).
+4. Copier ce dossier où vous voulez (par exemple dans Documents).
+Pour préparer les vidéos : GoPro Player et Telemetry Extractor.
+
+AU TOURNAGE (GoPro Max en mode 360)
+-----------------------------------
+- Attendre le signal GPS avant de démarrer (30 à 60 s dehors).
+- Caméra bien fixée, dégagée, toujours dans le même sens.
+- Rouler régulièrement : l'orientation est calée sur les lignes droites
+  à plus de 20 km/h.
+
+AVANT D'UTILISER LE SIMULATEUR
+------------------------------
+A. GoPro Player : ouvrir le .360, « Mise à niveau de l'horizon » ACTIVÉE,
+   « Verrouillage du monde » DÉSACTIVÉ, exporter en 5.6K HEVC 360.
+   Ne pas couper le début de la vidéo.
+B. Telemetry Extractor : ouvrir le même .360, exporter en CSV
+   (Time source = GPS, fréquence Native, Include time).
+
+DANS LE SIMULATEUR
+------------------
+Double-cliquer sur  Simulateur_eoliennes.bat . Une fenêtre noire s'ouvre
+(la laisser ouverte), puis le simulateur s'affiche dans le navigateur.
+
+1. « Nouveau projet » : donner un nom. Le dossier du projet s'ouvre :
+   y copier la vidéo .mp4, le fichier .csv et le modèle d'éolienne .obj,
+   puis cliquer sur « Actualiser ».
+2. Éoliennes : saisir latitude, longitude, hauteur de moyeu et diamètre
+   du rotor, ou les placer en cliquant sur la carte. Le modèle 3D est mis
+   automatiquement à ces dimensions. Indiquer d'où vient le vent.
+3. « Préparer le projet » (1 à 2 min, Internet nécessaire pour le relief IGN).
+4. Aperçu : choisir un instant où une éolienne est visible, « Calculer
+   l'aperçu ». Régler si besoin :
+   - Ciel gris ou ensoleillé, et la luminosité de l'éolienne ;
+   - Orientation : si l'éolienne est décalée à gauche ou à droite d'un
+     repère connu (clocher...), corriger avec ce curseur ;
+   - Masque : cocher « Voir le contrôle du masque ». Ce qui est en rouge
+     passera DEVANT l'éolienne (arbres, maisons). Si le ciel est en rouge,
+     augmenter la sensibilité ; si des arbres ne sont pas rouges, la baisser.
+   Recalculer l'aperçu après chaque réglage.
+5. Film : choisir le début et la fin, « Lancer le film ». Compter environ
+   une heure de calcul par minute de film. On peut arrêter et relancer :
+   le calcul reprend où il s'était arrêté.
+   Le film apparaît dans la liste et dans le dossier du projet. Il se
+   regarde dans GoPro Player, VLC ou sur YouTube (vidéo 360).
+
+COMMENT LES ÉOLIENNES SONT CACHÉES
+----------------------------------
+- Par le relief IGN : une colline entre la caméra et l'éolienne la cache.
+- Par le ciel : l'éolienne n'est dessinée que là où la vidéo montre du ciel.
+  Arbres, maisons et poteaux la cachent donc automatiquement.
+  Limite : un objet de la même couleur que le ciel (toit gris clair sous un
+  ciel gris) peut laisser voir l'éolienne.
+
+Rappel : outil de concertation. Il ne remplace ni le photomontage
+réglementaire ni l'étude d'impact.

@@ -1,0 +1,46 @@
+# Données personnelles et de projet : ne jamais publier
+projets/
+travail/
+video/*
+!video/.gitkeep
+modeles/*
+!modeles/.gitkeep
+
+# Vidéos, télémétrie GoPro, rendus, scènes Blender
+*.mp4
+*.mov
+*.360
+*.lrv
+*.thm
+*.gpx
+*.kml
+*.obj
+*.mtl
+*.fbx
+*.glb
+*.usdz
+*.blend
+*.blend1
+*.png
+*.jpg
+*.jpeg
+*.exr
+*.pgm
+*.ppm
+cache_relief.json
+scene.json
+
+# ffmpeg copié dans le dossier
+ffmpeg.exe
+outils/ffmpeg.exe
+
+# Python et système
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Clés et secrets éventuels
+.env
+*.key
