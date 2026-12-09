@@ -8,6 +8,8 @@ SIMULATEUR D'ÉOLIENNES EN VIDÉO 360 : MODE D'EMPLOI
 2. ffmpeg : ouvrir « Invite de commandes » et taper   winget install Gyan.FFmpeg
 3. Un pilote NVIDIA récent (carte RTX conseillée).
 4. Copier ce dossier où vous voulez (par exemple dans Documents).
+   Si vous l'avez téléchargé en ZIP : AVANT de le décompresser, clic droit
+   sur le ZIP, Propriétés, cocher « Débloquer », OK.
 Pour préparer les vidéos : GoPro Player et Telemetry Extractor.
 
 AU TOURNAGE (GoPro Max en mode 360)
@@ -27,8 +29,10 @@ B. Telemetry Extractor : ouvrir le même .360, exporter en CSV
 
 DANS LE SIMULATEUR
 ------------------
-Double-cliquer sur  Simulateur_eoliennes.bat . Une fenêtre noire s'ouvre
-(la laisser ouverte), puis le simulateur s'affiche dans le navigateur.
+Clic droit sur  Simulateur_eoliennes.ps1 , puis « Exécuter avec PowerShell »
+(sous Windows 11 : « Afficher plus d'options » d'abord). Une fenêtre bleue
+ou noire s'ouvre (la laisser ouverte), puis le simulateur s'affiche dans le
+navigateur. Un double-clic ouvre seulement le script dans le Bloc-notes.
 
 1. « Nouveau projet » : donner un nom. Le dossier du projet s'ouvre :
    y copier la vidéo .mp4, le fichier .csv et le modèle d'éolienne .obj,

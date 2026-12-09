@@ -96,7 +96,7 @@ def main():
     rendu = cands[-1] if cands else os.path.join(travail, "rendu")
     images = sorted(g for g in glob.glob(os.path.join(rendu, "img_*.png")) if os.path.getsize(g) > 0)
     if not images:
-        raise SystemExit("Aucune image dans %s : lancer d'abord 3_rendu.bat" % rendu)
+        raise SystemExit("Aucune image dans %s : lancer d'abord 3_rendu.ps1" % rendu)
     fps = float(cfg.get("fps", 29.97))
     fps_txt = ("30000/1001" if abs(fps - 29.97) < 0.01 else "60000/1001" if abs(fps - 59.94) < 0.01 else "24000/1001" if abs(fps - 23.976) < 0.01 else "%g" % fps)
     debut = float(cfg.get("debut_s", 0) or 0)

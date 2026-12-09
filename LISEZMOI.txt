@@ -1,5 +1,6 @@
-NOUVEAU : le plus simple est d'utiliser le simulateur (Simulateur_eoliennes.bat),
-voir MODE_EMPLOI.txt. Ce qui suit décrit la méthode avec les fichiers 1 à 4 .bat.
+NOUVEAU : le plus simple est d'utiliser le simulateur (Simulateur_eoliennes.ps1),
+voir MODE_EMPLOI.txt. Ce qui suit décrit la méthode avec les scripts 1 à 4 (.ps1).
+Pour lancer un script : clic droit dessus, « Exécuter avec PowerShell ».
 
 SIMULATION D'ÉOLIENNES DANS UNE VIDÉO 360 (GoPro Max)
 ======================================================
@@ -42,11 +43,11 @@ D. config.json (Bloc-notes) : vérifier les noms de fichiers. Pour utiliser votr
    modèle 3D : le copier dans « modeles » et écrire
        "fichier": "modeles/mon_eolienne.obj"
    Sans modèle, une éolienne générique aux bonnes dimensions est dessinée.
-E. Double-clic sur 1_preparer.bat   (lit le GPS, télécharge le relief IGN)
-F. Double-clic sur 2_apercu.bat     (calcule UNE image, en quelques secondes)
+E. Lancer 1_preparer.ps1           (lit le GPS, télécharge le relief IGN)
+F. Lancer 2_apercu.ps1             (calcule UNE image, en quelques secondes)
    Ouvrir travail\apercu_...jpg et vérifier le calage, voir ci-dessous.
-G. Double-clic sur 3_rendu.bat      (toutes les images ; long, peut être repris)
-H. Double-clic sur 4_assembler.bat  (produit film_eoliennes_360.mp4)
+G. Lancer 3_rendu.ps1              (toutes les images ; long, peut être repris)
+H. Lancer 4_assembler.ps1          (produit film_eoliennes_360.mp4)
 
 Conseil : pour un premier essai, mettre dans config.json  "debut_s": 30,
 "fin_s": 40  pour ne traiter que 10 secondes.
@@ -56,7 +57,7 @@ CALAGE (étape F), À FAIRE UNE FOIS PAR TOURNAGE
 Dans config.json, ajouter un ou deux repères dont vous connaissez la position
 (clic droit sur Google Maps ou Géoportail pour lire les coordonnées) :
     "reperes": [ {"nom": "Clocher", "lat": 48.12345, "lon": 2.34567, "hauteur_m": 35} ]
-Relancer 1_preparer.bat puis 2_apercu.bat. Un poteau rouge apparaît à la
+Relancer 1_preparer.ps1 puis 2_apercu.ps1. Un poteau rouge apparaît à la
 position calculée du repère.
 - Poteau décalé à gauche ou à droite du vrai clocher : changer "decalage_cap_deg"
   (1 degré = 15 pixels en 5.6K ; valeur positive = tout se déplace vers la gauche).

@@ -5,7 +5,7 @@ Lit la trace GPS de la GoPro (CSV ou GPX de Telemetry Extractor), la liste des
 éoliennes et le fichier config.json, interroge le relief IGN, puis écrit
 travail/scene.json utilisé par Blender.
 
-Lancement (Windows) : 1_preparer.bat
+Lancement (Windows) : 1_preparer.ps1
 Lancement manuel    : blender -b --factory-startup --python outils/preparer.py -- config.json
              ou     : python outils/preparer.py config.json
 Uniquement la bibliothèque standard Python : fonctionne avec le Python fourni par Blender.

@@ -2,7 +2,7 @@
 """
 Simulateur d'éoliennes en vidéo 360 : interface dans le navigateur.
 
-Lancement : Simulateur_eoliennes.bat (ouvre http://localhost:8360 dans le navigateur).
+Lancement : Simulateur_eoliennes.ps1 (ouvre http://localhost:8360 dans le navigateur).
 Le serveur tourne sur ce PC uniquement (adresse 127.0.0.1) et pilote Blender et ffmpeg.
 Chaque projet est un dossier dans « projets » : on y dépose la vidéo 360 exportée,
 le fichier de télémétrie et le modèle 3D ; tout le reste se règle ici.

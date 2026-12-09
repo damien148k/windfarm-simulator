@@ -31,29 +31,57 @@ Rien d'autre à installer : tout tourne avec le Python fourni par Blender.
 
 ## Utilisation
 
-1. Télécharger ce dépôt (bouton vert **Code**, puis **Download ZIP**) et le
-   décompresser, par exemple dans Documents.
-2. Double-cliquer sur `Simulateur_eoliennes.bat`. Une fenêtre noire s'ouvre
-   (la laisser ouverte), puis le simulateur s'affiche dans le navigateur.
+1. Télécharger ce dépôt (bouton vert **Code**, puis **Download ZIP**).
+   **Avant de le décompresser** : clic droit sur le ZIP, **Propriétés**, cocher
+   **Débloquer**, puis **OK**. Décompresser ensuite, par exemple dans Documents.
+2. Faire un clic droit sur `Simulateur_eoliennes.ps1`, puis
+   **Exécuter avec PowerShell** (sous Windows 11, cliquer d'abord sur
+   « Afficher plus d'options »). Une fenêtre s'ouvre (la laisser ouverte),
+   puis le simulateur s'affiche dans le navigateur.
 3. Suivre les étapes à l'écran : nouveau projet, éoliennes, préparation,
    aperçu, film.
 
 Le guide pas à pas est dans [MODE_EMPLOI.txt](MODE_EMPLOI.txt). L'ancienne
-méthode avec les fichiers `1_preparer.bat` à `4_assembler.bat` et `config.json`
+méthode avec les scripts `1_preparer.ps1` à `4_assembler.ps1` et `config.json`
 est décrite dans [LISEZMOI.txt](LISEZMOI.txt).
+
+### Si le script PowerShell ne se lance pas
+
+- **Un double-clic ouvre le Bloc-notes** : c'est normal sous Windows. Utiliser
+  le clic droit, **Exécuter avec PowerShell**.
+- **La fenêtre s'ouvre et se ferme aussitôt, ou un message parle de
+  « stratégie d'exécution »** : ouvrir PowerShell (menu Démarrer, taper
+  PowerShell) et taper une seule fois :
+
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  ```
+
+  puis répondre **O** (oui). Cela n'autorise que les scripts de votre compte.
+- **Message « n'est pas signé numériquement » ou fichier « bloqué »** : les
+  fichiers viennent d'Internet. Dans PowerShell, aller dans le dossier du
+  simulateur et taper :
+
+  ```powershell
+  Get-ChildItem -Recurse | Unblock-File
+  ```
+
+- Si votre PC est géré par un service informatique qui interdit les scripts,
+  ces réglages peuvent être refusés : il faut alors leur demander.
 
 ## Contenu
 
 | Fichier | Rôle |
 |---|---|
-| `Simulateur_eoliennes.bat` | Lance le simulateur (interface dans le navigateur) |
+| `Simulateur_eoliennes.ps1` | Lance le simulateur (interface dans le navigateur) |
 | `outils/interface.py`, `outils/interface.html` | Interface : projets, carte, aperçu, film |
 | `outils/preparer.py` | Lit la télémétrie GoPro, télécharge le relief IGN, calcule le soleil |
 | `outils/calage.py` | Trouve l'orientation de la caméra à partir du mouvement dans l'image |
 | `outils/scene_blender.py` | Scène Blender : caméra 360, éoliennes, rendu |
 | `outils/ciel.py` | Détecte le ciel pour faire passer le premier plan devant les éoliennes |
 | `outils/assembler.py` | Superpose les éoliennes à la vidéo avec ffmpeg |
-| `1_preparer.bat` à `4_assembler.bat`, `config.json` | Méthode manuelle, sans interface |
+| `1_preparer.ps1` à `4_assembler.ps1`, `config.json` | Méthode manuelle, sans interface |
+| `outils/_env.ps1` | Trouve Blender et ffmpeg (utilisé par les autres scripts) |
 | `eoliennes.csv` | Exemple de liste d'éoliennes (coordonnées fictives) |
 
 ## Données non publiées

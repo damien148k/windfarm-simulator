@@ -756,7 +756,7 @@ def main():
             reste = dt * (len(a_faire) - k - 1)
             print("Image %d/%d (%d sur %d à faire) : %.1f s par image, fin estimée dans %d h %02d min" % (
                 f, n, k + 1, len(a_faire), dt, reste // 3600, (reste % 3600) // 60))
-        print("\nOK : images dans %s\nÉtape suivante : 4_assembler.bat" % dossier)
+        print("\nOK : images dans %s\nÉtape suivante : 4_assembler.ps1" % dossier)
     else:
         print("\nOK : scène enregistrée dans %s" % os.path.join(travail, "scene.blend"))
 
