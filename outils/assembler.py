@@ -139,7 +139,9 @@ def main():
             else:
                 lecteur = subprocess.Popen(
                     [ffmpeg, "-v", "error", "-ss", "%.3f" % debut, "-i", video, "-frames:v", str(n),
-                     "-vf", "crop=%d:%d:0:%d" % (W, y1 - y0, y0), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                     # setpts : sans lui, ffmpeg double la première image après -ss et tous les masques
+                     # arrivent avec une image de retard (l'éolienne passe alors devant les troncs).
+                     "-vf", "setpts=PTS-STARTPTS,crop=%d:%d:0:%d" % (W, y1 - y0, y0), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                     stdout=subprocess.PIPE, bufsize=10 ** 8)
                 ecrivain = subprocess.Popen(cmd, stdin=subprocess.PIPE)
                 taille = W * (y1 - y0) * 3

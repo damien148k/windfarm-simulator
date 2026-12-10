@@ -128,7 +128,7 @@ def _remplir_segments(sem, atteint, axe):
     return touche[etiq]
 
 
-def masque_ciel_precis(bande_rgb, hauteur_image, reglages=None):
+def _masque_ciel_gris(bande_rgb, hauteur_image, reglages=None):
     """bande_rgb : rangées [BANDE_HAUT, BANDE_BAS] de l'image, pleine résolution (uint8).
     1) repérage grossier (image /4) de la ligne d'obstacles, colonne par colonne ;
     2) contour affiné pixel par pixel d'après la couleur du ciel, en pleine résolution."""
@@ -178,6 +178,106 @@ def masque_ciel_precis(bande_rgb, hauteur_image, reglages=None):
     m = (dessus & sem).astype(np.float32)
     m = _flou_boite(m, 1)
     return (np.clip(m, 0, 1) * 255).astype(np.uint8)
+
+
+# --- Masque ciel ensoleillé (2026-12-10) : couleur du ciel VOISIN, nuages acceptés ---
+def _flou_pondere(val, poids, r):
+    """Moyenne locale de val là où poids>0 (val : HxWxC)."""
+    p = _flou_boite(poids.astype(np.float32), r)
+    out = np.stack([_flou_boite(val[..., c] * poids, r) for c in range(val.shape[2])], axis=2)
+    return out / np.maximum(p[..., None], 1e-4), p
+
+
+def _masque_ciel_soleil(bande_rgb, hauteur_image, reglages=None):
+    r = reglages or {}
+    tol = float(r.get("tolerance_couleur", 0.10))
+    seuil_bord = float(r.get("seuil_bord", 0.035))      # gradient max d'une zone « lisse » (image /4)
+    k = 4
+    H, W, _ = bande_rgb.shape
+    Hc, Wc = H // k, W // k
+    img = bande_rgb.astype(np.float32) * (1.0 / 255.0)
+    petit = img[:Hc * k, :Wc * k].reshape(Hc, k, Wc, k, 3).mean(axis=(1, 3))
+    lum = petit.mean(axis=2)
+    # 1) lissé : écart max avec les voisins (luminosité + teinte) sur 2 pixels réduits
+    def grad(a):
+        g = np.zeros(a.shape[:2], np.float32)
+        for d in (1, 2):
+            gx = np.abs(a[:, d:] - a[:, :-d]); gy = np.abs(a[d:] - a[:-d])
+            if gx.ndim == 3: gx = gx.max(axis=2); gy = gy.max(axis=2)
+            g[:, d:] = np.maximum(g[:, d:], gx / d); g[:, :-d] = np.maximum(g[:, :-d], gx / d)
+            g[d:] = np.maximum(g[d:], gy / d); g[:-d] = np.maximum(g[:-d], gy / d)
+        return g
+    g = grad(petit)
+    lisse = g < seuil_bord
+    # 2) clair et « couleur de ciel » : bleu ou neutre (ni vert, ni jaune, ni rouge marqué)
+    haut = lum[:max(4, Hc // 10)]
+    lum_ciel = float(np.percentile(haut, 75))
+    R, G, B = petit[..., 0], petit[..., 1], petit[..., 2]
+    couleur_ok = (R - B < 0.06) & (G - B < 0.06)
+    clair = lum > 0.45 * lum_ciel
+    cand = lisse & clair & couleur_ok
+    # 3) relié au haut de la bande (propagation dans les zones candidates)
+    atteint = np.zeros_like(cand)
+    atteint[:max(2, Hc // 20)] = cand[:max(2, Hc // 20)]
+    hor_c = int(hauteur_image * (0.53 - BANDE_HAUT)) // k
+    lig_c = np.arange(Hc)[:, None]
+    # ciel enfermé (entre deux troncs) : très clair et nettement au-dessus de l'horizon
+    atteint |= cand & (lum >= 0.85 * lum_ciel) & (lig_c < hor_c - 3)
+    for _ in range(60):
+        avant = atteint.sum()
+        atteint = _remplir_segments(cand, atteint, axe=1)
+        atteint = _remplir_segments(cand, atteint, axe=0)
+        if atteint.sum() == avant:
+            break
+    # 3b) nuages : trous non reliés au sol (entourés de ciel), clairs et peu colorés
+    obst = ~atteint
+    sol = np.zeros_like(obst); sol[-2:] = obst[-2:]
+    sol |= obst & (lig_c >= hor_c)
+    for _ in range(200):
+        avant = sol.sum()
+        sol = _remplir_segments(obst, sol, axe=1)
+        sol = _remplir_segments(obst, sol, axe=0)
+        if sol.sum() == avant:
+            break
+    sat = petit.max(axis=2) - petit.min(axis=2)
+    nuage = obst & ~sol & (lum >= 0.55 * lum_ciel) & ((sat < 0.15) | couleur_ok) & (lig_c < hor_c - 2)
+    # 4) couleur du ciel voisin (moyenne locale des pixels de ciel, puis plus large pour combler)
+    ref, p = _flou_pondere(petit, atteint, 6)
+    ref2, p2 = _flou_pondere(petit, atteint, 30)
+    ref = np.where((p > 0.05)[..., None], ref, ref2)
+    # 5) contour fin en pleine résolution
+    dil = atteint.copy()
+    dil[1:] |= atteint[:-1]; dil[:-1] |= atteint[1:]
+    dil[:, 1:] |= atteint[:, :-1]; dil[:, :-1] |= atteint[:, 1:]
+    def agrandir(a):
+        a = np.repeat(np.repeat(a, k, axis=0), k, axis=1)
+        return np.pad(a, ((0, H - a.shape[0]), (0, W - a.shape[1])) + ((0, 0),) * (a.ndim - 2), mode="edge")
+    grand = agrandir(dil)
+    gn = nuage.copy()
+    gn[1:] |= nuage[:-1]; gn[:-1] |= nuage[1:]; gn[:, 1:] |= nuage[:, :-1]; gn[:, :-1] |= nuage[:, 1:]
+    grand_n = agrandir(gn) & ~agrandir(sol)
+    reff = agrandir(ref)
+    lf = img.mean(axis=2); lr = reff.mean(axis=2)
+    teinte = img / np.maximum(lf[..., None], 1e-3); teinte_r = reff / np.maximum(lr[..., None], 1e-3)
+    rel = lf / np.maximum(lr, 1e-3)
+    sem = (np.abs(teinte - teinte_r).max(axis=2) < tol * 1.5) & (rel > 0.80) & (rel < 1.30)
+    satf = img.max(axis=2) - img.min(axis=2)
+    sem_n = grand_n & (lf >= 0.55 * lum_ciel) & ((satf < 0.18) | ((img[..., 0] <= img[..., 2] + 0.03) & (img[..., 1] <= img[..., 2] + 0.03)))
+    # bord de nuage : mélange du bleu voisin et du blanc -> au moins aussi clair, pas plus chaud
+    Rf, Gf, Bf = img[..., 0], img[..., 1], img[..., 2]
+    sem_b = (grand | grand_n) & (rel >= 0.85) & (Rf <= Bf + 0.03) & (Gf <= Bf + 0.03)
+    horizon = int(hauteur_image * (0.53 - BANDE_HAUT))
+    m = (((grand & sem) | sem_n | sem_b) & (np.arange(H)[:, None] < horizon)).astype(np.float32)
+    m = _flou_boite(m, 1)
+    return (np.clip(m, 0, 1) * 255).astype(np.uint8)
+
+
+def masque_ciel_precis(bande_rgb, hauteur_image, reglages=None):
+    """Ciel = union de deux détections : _masque_ciel_gris (fin dans les branches par ciel couvert)
+    et _masque_ciel_soleil (halo du soleil, dégradé du ciel bleu, nuages)."""
+    a = _masque_ciel_gris(bande_rgb, hauteur_image, reglages)
+    b = _masque_ciel_soleil(bande_rgb, hauteur_image, reglages)
+    return np.maximum(a, b)
 
 
 def taille_video(ffmpeg, video, defaut=(5376, 2688)):

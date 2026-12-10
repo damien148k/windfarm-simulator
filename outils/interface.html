@@ -4,151 +4,155 @@
 <meta charset="utf-8">
 <title>Simulateur d'éoliennes 360</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  :root { --fond:#f4f5f2; --carte:#fff; --texte:#1d2320; --doux:#5f6b65; --trait:#dde1dc; --vert:#2f7d5b; --vert2:#e5f2eb; --rouge:#b3261e; --orange:#b86e00; }
+  :root { --noir:#121212; --doux:#4c4f4a; --trait:#e1e3de; --champ:#f2f3f0; --balise:#f5b700; --vert:#24622a; --vert2:#e8f3e6; --orange:#8a5a00; --orange2:#fdf0d0; --rouge:#b3261e; }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--fond); color:var(--texte); }
-  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:#1f3d31; color:#fff; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0 16px 0 0; font-weight:600; }
-  header select, header button { font:inherit; }
-  main { max-width:1280px; margin:0 auto; padding:16px 20px 120px; display:grid; gap:16px; }
-  section { background:var(--carte); border:1px solid var(--trait); border-radius:10px; padding:16px 18px; }
-  section h2 { margin:0 0 4px; font-size:16px; display:flex; align-items:center; gap:10px; }
-  .num { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--vert); color:#fff; font-size:13px; }
-  .aide { color:var(--doux); font-size:13px; margin:0 0 12px; }
-  .ligne { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:8px 0; }
-  label.champ { display:flex; flex-direction:column; gap:3px; font-size:13px; color:var(--doux); min-width:180px; }
-  label.champ > * { font-size:14px; color:var(--texte); }
-  input, select { font:inherit; padding:6px 8px; border:1px solid #c6ccc6; border-radius:6px; background:#fff; }
-  input[type=number] { width:110px; }
-  input[type=range] { width:100%; }
-  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid #c6ccc6; background:#fff; cursor:pointer; }
-  button:hover { background:#f0f2ef; }
-  button.principal { background:var(--vert); color:#fff; border-color:var(--vert); font-weight:600; }
-  button.principal:hover { background:#276a4d; }
-  button:disabled { opacity:.5; cursor:default; }
-  button.petit { padding:3px 9px; font-size:13px; }
-  .grille2 { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:16px; }
-  @media (max-width: 900px) { .grille2 { grid-template-columns: 1fr; } }
-  table { border-collapse:collapse; width:100%; }
-  th, td { padding:4px 6px; border-bottom:1px solid var(--trait); text-align:left; font-size:14px; }
-  th { color:var(--doux); font-weight:500; font-size:13px; }
-  td input { width:100%; padding:4px 6px; }
-  #carte { height:380px; border-radius:8px; border:1px solid var(--trait); }
-  .etat { font-size:13px; padding:2px 8px; border-radius:20px; background:#eef0ec; color:var(--doux); }
+  html, body { height:100%; }
+  body { margin:0; font:14px/1.4 Barlow, "Segoe UI", system-ui, sans-serif; color:var(--noir); background:#d3dcc4; overflow:hidden; }
+  #carte { position:fixed; inset:0; z-index:0; background:#d3dcc4; }
+  #carte .vide { position:absolute; left:400px; right:600px; top:45%; text-align:center; color:var(--doux); }
+  .panneau { position:fixed; z-index:10; background:#fff; border-radius:14px; box-shadow:0 6px 24px rgba(20,24,20,.18); display:flex; flex-direction:column; gap:12px; padding:18px; overflow:auto; }
+  #gauche { left:20px; top:20px; bottom:20px; width:360px; }
+  #droite { right:20px; top:20px; width:560px; max-height:calc(100vh - 40px); }
+  #bas { left:400px; right:600px; bottom:20px; min-width:340px; padding:14px 18px; gap:10px; max-height:45vh; }
+  body:has(#contenu[style*="none"]) .si-projet { display:none; }
+  #contenu { display:flex; flex-direction:column; gap:12px; flex:1; }
+  .marque { display:flex; align-items:center; gap:10px; }
+  .marque h1 { margin:0; font-family:"Barlow Condensed", sans-serif; font-size:22px; font-weight:700; letter-spacing:.02em; }
+  h2 { margin:0; font-family:"Barlow Condensed", sans-serif; font-size:15px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .sep { height:1px; background:var(--trait); flex:none; }
+  .ligne { display:flex; gap:6px; align-items:center; }
+  .etat { font-family:Barlow, sans-serif; font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; border-radius:999px; padding:2px 10px; background:var(--champ); color:var(--doux); }
   .etat.ok { background:var(--vert2); color:var(--vert); }
-  .etat.att { background:#fdf0dc; color:var(--orange); }
-  .alerte { background:#fdf0dc; color:#6b4300; padding:8px 12px; border-radius:6px; font-size:14px; margin:8px 0; }
-  .curseur { display:grid; grid-template-columns: 190px 1fr 90px; gap:10px; align-items:center; margin:6px 0; }
-  .curseur span.v { font-variant-numeric:tabular-nums; text-align:right; }
-  #apercu_cadre { background:#111; border-radius:8px; overflow:auto; max-height:70vh; text-align:center; }
+  .etat.att { background:var(--orange2); color:var(--orange); }
+  .petit { font-size:12px; color:var(--doux); }
+  input, select { font:inherit; font-size:14px; color:var(--noir); background:var(--champ); border:0; border-radius:8px; min-height:38px; padding:0 10px; width:100%; min-width:0; }
+  input:focus, select:focus { outline:2px solid var(--balise); }
+  input[type=range] { padding:0; background:none; min-height:0; accent-color:var(--noir); margin:0; }
+  input[type=checkbox] { width:18px; height:18px; min-height:0; flex:none; accent-color:var(--noir); margin:0; }
+  label.champ { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--doux); flex:1; min-width:0; }
+  button { font:inherit; font-size:14px; font-weight:600; min-height:38px; padding:0 14px; border-radius:8px; border:1.5px solid var(--noir); background:#fff; color:var(--noir); cursor:pointer; flex:none; }
+  button:hover { background:var(--champ); }
+  button.principal { background:var(--balise); border-color:var(--balise); min-height:46px; font-size:15px; }
+  button.principal:hover { background:#e0a800; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.icone { width:38px; padding:0; display:grid; place-items:center; }
+  button.mini { min-height:28px; font-size:12px; padding:0 10px; }
+  table { border-collapse:collapse; width:100%; table-layout:fixed; font-size:12px; }
+  th { text-align:left; font-weight:500; color:var(--doux); padding:0 2px 2px; }
+  td { padding:0 2px; }
+  td input { background:transparent; border-bottom:1px solid var(--trait); border-radius:0; min-height:32px; padding:0 2px; font-size:13px; font-variant-numeric:tabular-nums; }
+  td:first-child input { font-weight:700; }
+  td button { border:0; background:none; min-height:28px; width:20px; padding:0; color:var(--doux); font-size:16px; }
+  .alerte { background:var(--orange2); color:#5c3c00; padding:8px 10px; border-radius:8px; font-size:13px; margin:2px 0; }
+  #apercu_cadre { position:relative; background:#222; border-radius:8px; overflow:auto; max-height:52vh; text-align:center; flex:none; }
   #apercu_cadre img { display:block; width:100%; cursor:zoom-in; }
   #apercu_cadre.zoom img { width:250%; max-width:none; cursor:zoom-out; }
-  #apercu_vide { color:#aaa; padding:60px 20px; }
-  #barre { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--trait); padding:10px 20px; display:none; box-shadow:0 -4px 14px rgba(0,0,0,.06); }
-  #barre .piste { height:10px; background:#e6e9e4; border-radius:6px; overflow:hidden; margin:6px 0; }
-  #barre .rempli { height:100%; width:0; background:var(--vert); transition:width .5s; }
-  #journal { display:none; max-height:220px; overflow:auto; background:#15191a; color:#cfe3d6; font:12px/1.4 Consolas, monospace; padding:8px; border-radius:6px; white-space:pre-wrap; margin-top:6px; }
-  .films li { margin:4px 0; }
-  a.lien { color:var(--vert); cursor:pointer; text-decoration:underline; }
+  #apercu_vide { color:#bbb; padding:90px 20px; }
+  #apercu_legende { position:absolute; left:10px; top:10px; z-index:1; background:var(--balise); border-radius:6px; padding:3px 8px; font-size:12px; font-weight:600; pointer-events:none; }
+  #apercu_legende:empty { display:none; }
+  .curseur { display:grid; grid-template-columns:1fr auto; gap:2px 10px; font-size:13px; color:var(--doux); }
+  .curseur b { color:var(--noir); font-variant-numeric:tabular-nums; }
+  .curseur input { grid-column:1 / 3; }
+  .reglages { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 20px; }
+  .bascule { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; color:var(--doux); cursor:pointer; }
+  fieldset { border:0; margin:0; padding:0; min-width:0; }
+  .cache { position:absolute; left:-9999px; }
+  .segments { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); border:1.5px solid var(--noir); border-radius:8px; overflow:hidden; }
+  .segments label { display:flex; justify-content:center; align-items:center; min-height:34px; font-size:13px; font-weight:600; cursor:pointer; position:relative; }
+  .segments input { position:absolute; opacity:0; width:1px; height:1px; }
+  .segments label:has(input:checked) { background:var(--noir); color:#fff; }
+  .segments label:has(input:focus-visible) { outline:2px solid var(--balise); outline-offset:-2px; }
+  #bas .film { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  #bas .film input { width:76px; }
+  #barre { display:none; }
+  #barre .piste { flex:1; height:6px; background:var(--trait); border-radius:3px; overflow:hidden; }
+  #barre .rempli { height:100%; width:0; background:var(--balise); transition:width .5s; }
+  #tache_msg { font-size:12px; font-weight:600; }
+  #journal { display:none; max-height:160px; overflow:auto; background:#15191a; color:#e2e6df; font:12px/1.4 Consolas, monospace; padding:8px; border-radius:6px; white-space:pre-wrap; margin-top:6px; }
+  .films { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; }
+  a.lien { color:var(--noir); cursor:pointer; text-decoration:underline; }
+  a.lien:hover { color:var(--orange); }
+  .leaflet-container { font-family:Barlow, sans-serif; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Simulateur d'éoliennes en vidéo 360</h1>
-  <label>Projet&nbsp;<select id="projet"></select></label>
-  <button id="nouveau">Nouveau projet</button>
-  <button id="ouvrir_dossier">Ouvrir le dossier du projet</button>
-</header>
+<div id="carte"></div>
 
-<main id="contenu" style="display:none">
-
-<section>
-  <h2><span class="num">1</span>Fichiers <span id="etat_fichiers" class="etat"></span></h2>
-  <p class="aide">Copiez dans le dossier du projet : la vidéo 360 exportée par GoPro Player (fichier .mp4, 5.6K, horizon nivelé), le fichier de télémétrie (.csv de Telemetry Extractor ou .gpx) et le modèle d'éolienne (.obj). Puis cliquez sur « Actualiser ».</p>
+<aside class="panneau" id="gauche">
+  <div class="marque"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M16 13v17M16 13l-.8-11M16 13l9.5 5M16 13l-9.5 5.5"/><circle cx="16" cy="13" r="2.2" fill="#f5b700" stroke="none"/></svg><h1>SIMULATEUR ÉOLIEN 360</h1></div>
   <div class="ligne">
-    <label class="champ">Vidéo 360<select id="video"></select></label>
-    <label class="champ">Télémétrie GPS<select id="telemetrie"></select></label>
-    <label class="champ">Modèle d'éolienne<select id="modele"></select></label>
-    <button id="actualiser">Actualiser</button>
+    <select id="projet" aria-label="Projet" style="font-weight:600"></select>
+    <button class="icone" id="nouveau" title="Nouveau projet" aria-label="Nouveau projet">+</button>
+    <button class="icone" id="ouvrir_dossier" title="Ouvrir le dossier du projet" aria-label="Ouvrir le dossier du projet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button>
   </div>
-  <div id="info_video" class="aide"></div>
-  <div id="alerte_fichiers"></div>
-</section>
-
-<section>
-  <h2><span class="num">2</span>Éoliennes <span id="etat_eol" class="etat"></span></h2>
-  <p class="aide">Saisissez les coordonnées GPS en degrés décimaux (ex. 47.12345 et 2.34567), ou cliquez sur « Placer sur la carte » puis sur la carte. Les éoliennes se déplacent à la souris. Le modèle 3D est mis automatiquement à la hauteur de moyeu et au diamètre indiqués.</p>
-  <div class="grille2">
-    <div>
-      <table>
-        <thead><tr><th>Nom</th><th>Latitude</th><th>Longitude</th><th>Moyeu (m)</th><th>Rotor (m)</th><th></th></tr></thead>
-        <tbody id="table_eol"></tbody>
-      </table>
-      <div class="ligne">
-        <button id="ajouter_eol">+ Ajouter une ligne</button>
-        <button id="placer">Placer sur la carte</button>
-        <button id="coller">Coller une liste</button>
-      </div>
-      <div class="ligne">
-        <label class="champ">Le vent vient du (degrés, 0 = nord, 270 = ouest)<input type="number" id="vent" min="0" max="359" step="5"></label>
-        <label class="champ">Vitesse des pales (tours/min)<input type="number" id="tr_min" min="0" max="25" step="0.5"></label>
-      </div>
+  <div id="contenu" style="display:none">
+    <div class="sep"></div>
+    <h2>Fichiers <span id="etat_fichiers" class="etat"></span></h2>
+    <select id="video" aria-label="Vidéo 360 (.mp4)" title="Vidéo 360 exportée par GoPro Player (.mp4, 5.6K, horizon nivelé)"></select>
+    <select id="telemetrie" aria-label="Télémétrie GPS (.csv ou .gpx)" title="Télémétrie GPS (.csv de Telemetry Extractor ou .gpx)"></select>
+    <div class="ligne"><select id="modele" aria-label="Modèle d'éolienne (.obj)" title="Modèle d'éolienne (.obj)"></select><button id="actualiser" title="Relire le dossier du projet">Actualiser</button></div>
+    <div id="info_video" class="petit"></div>
+    <div id="alerte_fichiers"></div>
+    <div class="sep"></div>
+    <h2>Éoliennes <span id="etat_eol" class="etat"></span></h2>
+    <table>
+      <thead><tr><th style="width:34px">Nom</th><th>Latitude</th><th>Longitude</th><th style="width:40px" title="Hauteur de moyeu (m)">Moy.</th><th style="width:40px" title="Diamètre du rotor (m)">Rot.</th><th style="width:22px"><span class="cache">Supprimer</span></th></tr></thead>
+      <tbody id="table_eol"></tbody>
+    </table>
+    <div class="ligne"><button id="ajouter_eol" style="flex:1">+ Ajouter</button><button id="placer" style="flex:1.4">Placer sur la carte</button></div>
+    <div class="ligne" style="gap:10px; align-items:flex-end">
+      <label class="champ">Vent venant du (°, 270 = ouest)<input type="number" id="vent" min="0" max="359" step="5"></label>
+      <label class="champ">Pales (tr/min)<input type="number" id="tr_min" min="0" max="25" step="0.5"></label>
     </div>
-    <div id="carte"></div>
+    <div style="margin-top:auto; display:flex; flex-direction:column; gap:6px; padding-top:6px">
+      <div class="ligne petit" style="justify-content:space-between"><span>Relief IGN, soleil, orientation · 1 à 2 min</span><span id="etat_prep" class="etat"></span></div>
+      <button class="principal" id="btn_preparer">Préparer le projet</button>
+    </div>
   </div>
+</aside>
+
+<section class="panneau si-projet" id="droite">
+  <div id="apercu_cadre"><span id="apercu_legende"></span><div id="apercu_vide">Pas encore d'aperçu</div><img id="apercu_img" style="display:none" alt="Aperçu"></div>
+  <div class="curseur"><span>Instant de la vidéo</span><b id="v_instant"></b><input type="range" id="instant" min="0" max="100" step="0.5" aria-label="Instant de la vidéo"></div>
+  <div class="reglages">
+    <fieldset><legend class="cache">Ciel</legend>
+      <div class="segments">
+        <label><input type="radio" name="ciel" value="gris">Ciel gris</label>
+        <label title="Ombres selon l'heure du tournage"><input type="radio" name="ciel" value="soleil">Soleil</label>
+      </div>
+    </fieldset>
+    <label class="bascule" title="Cacher l'éolienne derrière arbres, maisons, poteaux (détection du ciel)">Masquer derrière les obstacles<input type="checkbox" id="masque"></label>
+    <div class="curseur"><span>Luminosité</span><b id="v_lum"></b><input type="range" id="lum" min="-2" max="2" step="0.1" aria-label="Luminosité de l'éolienne"></div>
+    <div class="curseur"><span>Sensibilité du masque</span><b id="v_tol"></b><input type="range" id="tol" min="0.04" max="0.20" step="0.01" aria-label="Sensibilité du masque"></div>
+    <div class="curseur"><span>Orientation</span><b id="v_cap"></b><input type="range" id="cap" min="-45" max="45" step="0.5" aria-label="Correction d'orientation"></div>
+    <label class="bascule" title="En rouge : ce qui passe devant l'éolienne">Contrôle du masque<input type="checkbox" id="voir_controle"></label>
+  </div>
+  <button class="principal" id="btn_apercu">Calculer l'aperçu</button>
 </section>
 
-<section>
-  <h2><span class="num">3</span>Préparation <span id="etat_prep" class="etat"></span></h2>
-  <p class="aide">Lit le trajet GPS, télécharge le relief IGN (Internet nécessaire), calcule la position du soleil et cale automatiquement l'orientation de la caméra. Environ 1 à 2 minutes. À refaire si vous changez la vidéo, la télémétrie ou la position des éoliennes.</p>
-  <button class="principal" id="btn_preparer">Préparer le projet</button>
-</section>
-
-<section>
-  <h2><span class="num">4</span>Aperçu et réglages</h2>
-  <p class="aide">Choisissez un instant de la vidéo où une éolienne est visible et calculez l'aperçu (environ 20 s). Ajustez la luminosité ou l'orientation si besoin, puis recalculez. Cliquez sur l'image pour zoomer.</p>
-  <div class="curseur"><span>Instant de la vidéo</span><input type="range" id="instant" min="0" max="100" step="0.5"><span class="v" id="v_instant"></span></div>
-  <div class="curseur"><span>Ciel</span>
-    <span><label><input type="radio" name="ciel" value="gris"> Gris / couvert</label>&nbsp;&nbsp;
-          <label><input type="radio" name="ciel" value="soleil"> Ensoleillé (ombres selon l'heure du tournage)</label></span><span></span></div>
-  <div class="curseur"><span>Luminosité de l'éolienne</span><input type="range" id="lum" min="-2" max="2" step="0.1"><span class="v" id="v_lum"></span></div>
-  <div class="curseur"><span>Orientation (correction)</span><input type="range" id="cap" min="-45" max="45" step="0.5"><span class="v" id="v_cap"></span></div>
-  <div class="curseur"><span>Masquage par les obstacles</span>
-    <span><label><input type="checkbox" id="masque"> Cacher l'éolienne derrière arbres, maisons, poteaux (détection du ciel)</label></span><span></span></div>
-  <div class="curseur"><span>Sensibilité du masque</span><input type="range" id="tol" min="0.04" max="0.20" step="0.01"><span class="v" id="v_tol"></span></div>
-  <div class="ligne">
-    <button class="principal" id="btn_apercu">Calculer l'aperçu</button>
-    <label><input type="checkbox" id="voir_controle"> Voir le contrôle du masque (en rouge : ce qui passe devant l'éolienne)</label>
+<section class="panneau si-projet" id="bas">
+  <div class="film">
+    <h2>Film</h2>
+    <label class="ligne petit">de<input type="number" id="debut" step="0.5" min="0" aria-label="Début (secondes de vidéo)"></label>
+    <label class="ligne petit">à<input type="number" id="fin" step="0.5" min="0" aria-label="Fin (secondes de vidéo)">s</label>
+    <button class="principal" id="btn_film" style="min-height:38px; font-size:14px">Lancer</button>
+    <span id="duree_film" class="petit"></span>
   </div>
-  <div id="apercu_legende" class="aide"></div>
-  <div id="apercu_cadre"><div id="apercu_vide">Pas encore d'aperçu.</div><img id="apercu_img" style="display:none" alt="Aperçu"></div>
-</section>
-
-<section>
-  <h2><span class="num">5</span>Film</h2>
-  <p class="aide">Calcule les éoliennes sur toute la durée choisie, puis assemble le film 360 (lisible dans GoPro Player, VLC ou YouTube). Compter environ 2 à 3 secondes de calcul par image : une minute de film prend environ une heure. On peut arrêter et reprendre : les images déjà calculées sont gardées.</p>
-  <div class="ligne">
-    <label class="champ">Début (secondes de vidéo)<input type="number" id="debut" step="0.5" min="0"></label>
-    <label class="champ">Fin (secondes de vidéo)<input type="number" id="fin" step="0.5" min="0"></label>
-    <span id="duree_film" class="aide"></span>
+  <div id="barre">
+    <div class="ligne" style="gap:10px">
+      <div class="piste"><div class="rempli" id="tache_rempli"></div></div>
+      <a class="lien petit" id="voir_journal">Détails</a>
+      <button class="mini" id="arreter">Arrêter</button>
+    </div>
+    <div id="tache_msg"></div>
+    <div id="journal"></div>
   </div>
-  <button class="principal" id="btn_film">Lancer le film</button>
   <ul class="films" id="films"></ul>
 </section>
-
-</main>
-
-<div id="barre">
-  <div class="ligne" style="margin:0; justify-content:space-between">
-    <strong id="tache_msg"></strong>
-    <span><a class="lien" id="voir_journal">Détails</a>&nbsp;&nbsp;<button class="petit" id="arreter">Arrêter</button></span>
-  </div>
-  <div class="piste"><div class="rempli" id="tache_rempli"></div></div>
-  <div id="journal"></div>
-</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -224,7 +228,7 @@ function remplir() {
   $("debut").value = c.debut_s ?? ""; $("fin").value = c.fin_s ?? "";
   curseurs();
   montrerApercu();
-  $("films").innerHTML = E.films.map(n => `<li>🎬 ${esc(n)} — <a class="lien" data-f="${esc(n)}">ouvrir</a></li>`).join("");
+  $("films").innerHTML = E.films.map(n => `<li><a class="lien" data-f="${esc(n)}" title="Ouvrir le film">${esc(n)}</a></li>`).join("");
   document.querySelectorAll("#films a").forEach(a => a.onclick = () => api(url("ouvrir"), {film:a.dataset.f}));
 }
 function dureeCalcul(s) { const h = Math.floor(s / 3600), m = Math.max(1, Math.round((s - 3600*h) / 60)); return h ? `${h} h ${String(m).padStart(2,"0")}` : `${m} min`; }
@@ -236,7 +240,7 @@ function curseurs() {
   $("v_cap").textContent = (+$("cap").value).toFixed(1) + "°";
   $("v_tol").textContent = (+$("tol").value).toFixed(2);
   const d = +$("debut").value, f = +$("fin").value;
-  $("duree_film").textContent = f > d ? `Durée : ${fmt(f - d)}, soit environ ${dureeCalcul((f - d) * 60)} de calcul.` : "";
+  $("duree_film").textContent = f > d ? `${fmt(f - d)} · ≈ ${dureeCalcul((f - d) * 60)} de calcul` : "";
   majPositionCamera();
 }
 
@@ -282,14 +286,14 @@ function tableEol(liste) {
   $("table_eol").innerHTML = "";
   liste.forEach(e => ajouterLigne(e));
   [...$("table_eol").querySelectorAll("tr")].forEach(tr => tr.querySelectorAll("input").forEach((i, k) => {
-    i.style.background = k > 0 && !(+i.value.replace(",", ".")) ? "#fdecea" : ""; }));
+    i.style.background = k > 0 && !(+i.value.replace(",", ".")) ? "#fde4b0" : ""; }));
   etat("etat_eol", liste.length > 0, liste.length ? liste.length + " éolienne" + (liste.length > 1 ? "s" : "") : "aucune");
 }
 function ajouterLigne(e) {
   const prec = lireTable().slice(-1)[0] || {};
   e = e || {nom:"E" + ($("table_eol").children.length + 1), lat:"", lon:"", hauteur_moyeu_m:prec.hauteur_moyeu_m || "", diametre_rotor_m:prec.diametre_rotor_m || ""};
   const tr = document.createElement("tr");
-  tr.innerHTML = ["nom","lat","lon","hauteur_moyeu_m","diametre_rotor_m"].map(k => `<td><input value="${esc(e[k])}"></td>`).join("") + `<td><button class="petit" title="Supprimer">✕</button></td>`;
+  tr.innerHTML = ["nom","lat","lon","hauteur_moyeu_m","diametre_rotor_m"].map(k => `<td><input value="${esc(e[k])}" aria-label="${{nom:"Nom",lat:"Latitude",lon:"Longitude",hauteur_moyeu_m:"Hauteur de moyeu (m)",diametre_rotor_m:"Diamètre du rotor (m)"}[k]}"></td>`).join("") + `<td><button title="Supprimer" aria-label="Supprimer">×</button></td>`;
   tr.querySelector("button").onclick = () => { tr.remove(); eolChangees(); };
   tr.querySelectorAll("input").forEach((i, k) => i.onchange = () => {
     // une hauteur ou un diamètre saisi est repris dans les lignes où il manque
@@ -304,22 +308,11 @@ function eolChangees() {
   const mauvais = l.filter(e => !(+e.lat > -90 && +e.lat < 90 && +e.lon > -180 && +e.lon < 180 && e.lat && e.lon && +e.hauteur_moyeu_m > 0 && +e.diametre_rotor_m > 0));
   etat("etat_eol", l.length && !mauvais.length, !l.length ? "aucune" : mauvais.length ? "valeurs à compléter" : l.length + " éolienne" + (l.length > 1 ? "s" : ""));
   [...$("table_eol").querySelectorAll("tr")].forEach(tr => tr.querySelectorAll("input").forEach((i, k) => {
-    i.style.background = k > 0 && !(+i.value.replace(",", ".")) ? "#fdecea" : ""; }));
+    i.style.background = k > 0 && !(+i.value.replace(",", ".")) ? "#fde4b0" : ""; }));
   enregistrer({}, l);
   dessinerEol(l);
 }
 $("ajouter_eol").onclick = () => ajouterLigne();
-$("coller").onclick = () => {
-  const t = prompt("Collez une liste : une éolienne par ligne, « latitude, longitude » ou « latitude ; longitude ; moyeu ; rotor ».");
-  if (!t) return;
-  t.split(/\n|\//).forEach(l => {
-    const n = l.match(/-?\d+[.,]\d+|-?\d+/g); if (!n || n.length < 2) return;
-    const prec = lireTable().slice(-1)[0] || {};
-    const v = n.map(x => x.replace(",", "."));
-    ajouterLigne({nom:"E" + ($("table_eol").children.length + 1), lat:v[0], lon:v[1], hauteur_moyeu_m:v[2] || prec.hauteur_moyeu_m || "", diametre_rotor_m:v[3] || prec.diametre_rotor_m || ""});
-  });
-  eolChangees();
-};
 $("placer").onclick = () => { modePlacer = !modePlacer; $("placer").textContent = modePlacer ? "Terminer le placement" : "Placer sur la carte"; $("carte").style.cursor = modePlacer ? "crosshair" : ""; };
 
 // ---------- carte ----------
@@ -327,9 +320,10 @@ function initCarte() {
   if (carte || !window.L) return;
   const ign = (couche, fmt) => L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${couche}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`, {maxZoom:19, attribution:"© IGN"});
   const plan = ign("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png"), photo = ign("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg");
-  carte = L.map("carte", {layers:[photo]}).setView([46.6, 2.4], 6);
-  L.control.layers({"Photo aérienne":photo, "Plan IGN":plan}).addTo(carte);
-  L.control.scale({imperial:false}).addTo(carte);
+  carte = L.map("carte", {layers:[photo], zoomControl:false}).setView([46.6, 2.4], 6);
+  L.control.zoom({position:"bottomright"}).addTo(carte);
+  L.control.layers({"Photo aérienne":photo, "Plan IGN":plan}, null, {position:"bottomright"}).addTo(carte);
+  L.control.scale({imperial:false, position:"bottomright"}).addTo(carte);
   couches.trajet = L.layerGroup().addTo(carte); couches.eol = L.layerGroup().addTo(carte);
   carte.on("click", ev => {
     if (!modePlacer) return;
@@ -340,10 +334,10 @@ function initCarte() {
 }
 let TRAJET = [];
 async function majCarte() {
-  initCarte(); if (!carte) { $("carte").innerHTML = "<p class='aide' style='padding:20px'>Carte indisponible (pas d'accès Internet).</p>"; return; }
+  initCarte(); if (!carte) { $("carte").innerHTML = "<p class='vide'>Carte indisponible (pas d'accès Internet).</p>"; return; }
   const d = await api(url("carte")).catch(() => ({trajet:[], eoliennes:[]}));
   TRAJET = d.trajet; couches.trajet.clearLayers();
-  if (TRAJET.length) L.polyline(TRAJET.map(p => [p[0], p[1]]), {color:"#ffb000", weight:4}).addTo(couches.trajet);
+  if (TRAJET.length) L.polyline(TRAJET.map(p => [p[0], p[1]]), {color:"#121212", weight:4}).addTo(couches.trajet);
   dessinerEol(lireTable(), true);
   majPositionCamera();
 }
@@ -353,8 +347,8 @@ function dessinerEol(l, cadrer) {
   const pts = [];
   l.forEach((e, i) => {
     if (!(+e.lat && +e.lon)) return;
-    const m = L.marker([+e.lat, +e.lon], {draggable:true, title:e.nom, icon:L.divIcon({className:"", html:`<div style="background:#fff;border:2px solid #1f3d31;border-radius:50%;width:16px;height:16px"></div><div style="font:600 12px Segoe UI;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap;margin:-2px 0 0 18px">${esc(e.nom)}</div>`, iconSize:[16,16], iconAnchor:[8,8]})}).addTo(couches.eol);
-    L.circle([+e.lat, +e.lon], {radius:(+e.diametre_rotor_m || 100) / 2, color:"#fff", weight:1, fill:false}).addTo(couches.eol);
+    const m = L.marker([+e.lat, +e.lon], {draggable:true, title:e.nom, icon:L.divIcon({className:"", html:`<div style="background:#fff;border:3px solid #121212;border-radius:50%;width:16px;height:16px"></div><div style="font:700 14px Barlow Condensed,Segoe UI;color:#fff;text-shadow:0 0 3px #000;white-space:nowrap;margin:-2px 0 0 18px">${esc(e.nom)}</div>`, iconSize:[16,16], iconAnchor:[8,8]})}).addTo(couches.eol);
+    L.circle([+e.lat, +e.lon], {radius:(+e.diametre_rotor_m || 100) / 2, color:"#fff", weight:1.5, dashArray:"4 4", fill:false}).addTo(couches.eol);
     m.on("dragend", ev => {
       const tr = $("table_eol").children[i], p = ev.target.getLatLng();
       tr.querySelectorAll("input")[1].value = p.lat.toFixed(7); tr.querySelectorAll("input")[2].value = p.lng.toFixed(7);
@@ -364,7 +358,7 @@ function dessinerEol(l, cadrer) {
   });
   if (cadrer) {
     const tout = pts.concat(TRAJET.map(p => [p[0], p[1]]));
-    if (tout.length) carte.fitBounds(L.latLngBounds(tout).pad(0.15));
+    if (tout.length) carte.fitBounds(L.latLngBounds(tout).pad(0.1), {paddingTopLeft:[400, 40], paddingBottomRight:[600, 170]});
   }
 }
 let marqueurCam = null;
@@ -373,7 +367,7 @@ function majPositionCamera() {
   const t = +$("instant").value - (E.config.decalage_gps_s || 0);
   let best = TRAJET[0];
   for (const p of TRAJET) if (Math.abs(p[2] - t) < Math.abs(best[2] - t)) best = p;
-  if (!marqueurCam) marqueurCam = L.circleMarker([best[0], best[1]], {radius:7, color:"#fff", weight:2, fillColor:"#d93025", fillOpacity:1}).addTo(couches.trajet).bindTooltip("Caméra à l'instant de l'aperçu");
+  if (!marqueurCam) marqueurCam = L.circleMarker([best[0], best[1]], {radius:7, color:"#121212", weight:3, fillColor:"#f5b700", fillOpacity:1}).addTo(couches.trajet).bindTooltip("Caméra à l'instant de l'aperçu");
   marqueurCam.setLatLng([best[0], best[1]]);
   if (!couches.trajet.hasLayer(marqueurCam)) marqueurCam.addTo(couches.trajet);
 }
@@ -385,7 +379,7 @@ function montrerApercu() {
   if (!nom) { img.style.display = "none"; $("apercu_vide").style.display = ""; return; }
   img.src = url("image/" + encodeURIComponent(nom)) + "?v=" + Date.now();
   const m = (E.apercu || "").match(/apercu_0*([\d.]+)s/);
-  $("apercu_legende").textContent = m ? `Aperçu à ${fmt(m[1])} de vidéo, orientation ${(+E.config.decalage_cap_deg).toFixed(1)}°.` : "";
+  $("apercu_legende").textContent = m ? `${fmt(m[1])} · cap ${(+E.config.decalage_cap_deg).toFixed(1).replace(".", ",")}°` : "";
   img.style.display = ""; $("apercu_vide").style.display = "none";
 }
 $("voir_controle").onchange = montrerApercu;
@@ -403,15 +397,15 @@ async function lancer(etape, extra) {
 }
 $("btn_preparer").onclick = () => {
   const l = lireTable();
-  if (!$("video").value || !$("telemetrie").value) return alert("Choisissez d'abord la vidéo et le fichier de télémétrie (étape 1).");
-  if (!l.length) return alert("Saisissez au moins une éolienne (étape 2).");
+  if (!$("video").value || !$("telemetrie").value) return alert("Choisissez d'abord la vidéo et le fichier de télémétrie.");
+  if (!l.length) return alert("Saisissez au moins une éolienne.");
   const vides = l.filter(e => !(+e.lat && +e.lon && +e.hauteur_moyeu_m > 0 && +e.diametre_rotor_m > 0)).map(e => e.nom);
   if (vides.length) { eolChangees(); return alert("Complétez la hauteur de moyeu et le diamètre du rotor (en mètres) de : " + vides.join(", ") + ".\nAstuce : remplissez la première ligne, les suivantes reprennent ses valeurs."); }
   lancer("preparer");
 };
-$("btn_apercu").onclick = () => E.prepare ? lancer("apercu", {instant:+$("instant").value}) : alert("Lancez d'abord la préparation (étape 3).");
+$("btn_apercu").onclick = () => E.prepare ? lancer("apercu", {instant:+$("instant").value}) : alert("Cliquez d'abord sur « Préparer le projet ».");
 $("btn_film").onclick = () => {
-  if (!E.prepare) return alert("Lancez d'abord la préparation (étape 3).");
+  if (!E.prepare) return alert("Cliquez d'abord sur « Préparer le projet ».");
   if (confirm("Lancer le calcul du film ? Le PC sera très occupé pendant ce temps (carte graphique à 100 %).")) lancer("film");
 };
 $("arreter").onclick = () => confirm("Arrêter le calcul en cours ?") && api("/api/arreter", {});
@@ -435,7 +429,6 @@ async function suivre() {
   if (tacheVue && tacheVue.en_cours && !t.en_cours && t.projet === P) {
     if (t.etape === "preparer") $("instant").dataset.touche = "";
     await ouvrirProjet(P);
-    if (t.etape === "apercu" && !t.erreur) $("apercu_cadre").scrollIntoView({behavior:"smooth", block:"center"});
   }
   tacheVue = t;
   minuteur = setTimeout(suivre, t.en_cours ? 1500 : 5000);
